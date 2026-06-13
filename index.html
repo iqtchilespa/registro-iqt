@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Registro de Visita · IQT Chile SpA</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  /* ── TOKENS ── */
+  :root {
+    --azul:      #0D2D4E;
+    --azul-mid:  #14457A;
+    --cyan:      #00AEEF;
+    --cyan-dim:  #0094CC;
+    --gris-bg:   #F0F4F8;
+    --gris-txt:  #4A5568;
+    --gris-bor:  #CBD5E0;
+    --rojo:      #E53E3E;
+    --verde:     #2F855A;
+    --naranja:   #DD6B20;
+    --blanco:    #FFFFFF;
+    --radio:     6px;
+    --sombra:    0 2px 8px rgba(13,45,78,.12);
+  }
+
+  /* ── RESET ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--gris-bg);
+    color: var(--azul);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--azul);
+    color: #fff;
+    padding: 14px 18px 10px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,.35);
+  }
+  .hdr-top { display: flex; align-items: center; gap: 12px; }
+  .logo-badge {
+    background: var(--cyan);
+    color: var(--azul);
+    font-weight: 800;
+    font-size: 1.15rem;
+    padding: 5px 10px;
+    border-radius: 4px;
+    letter-spacing: .5px;
+    flex-shrink: 0;
+  }
+  .hdr-info h1 { font-size: .95rem; font-weight: 700; line-height: 1.2; }
+  .hdr-info p  { font-size: .68rem; color: #90B4CE; margin-top: 1px; }
+  .hdr-reg { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+  .hdr-reg label { font-size: .7rem; color: #90B4CE; white-space: nowrap; }
+  .hdr-reg input {
+    background: var(--azul-mid); border: 1px solid #1E5F8A;
+    color: #fff; border-radius: 4px; padding: 4px 8px;
+    font-size: .78rem; width: 110px; font-weight: 600;
+  }
+  .hdr-reg input::placeholder { color: #5A8AB0; }
+
+  /* ── PROGRESO ── */
+  .progress-wrap { background: var(--azul-mid); padding: 6px 18px; }
+  .progress-bar { height: 3px; background: #1E5F8A; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--cyan); border-radius: 2px; transition: width .4s; width: 0%; }
+  .progress-label { font-size: .65rem; color: #5A8AB0; text-align: right; margin-top: 3px; }
+
+  /* ── MAIN ── */
+  main { max-width: 640px; margin: 0 auto; padding: 14px 12px; }
+
+  /* ── SECCIÓN ── */
+  .section {
+    background: var(--blanco);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .section-hdr {
+    background: var(--azul);
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 4px solid var(--cyan);
+  }
+  .section-hdr .sec-num {
+    background: var(--cyan);
+    color: var(--azul);
+    font-weight: 800;
+    font-size: .72rem;
+    padding: 2px 7px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .section-hdr h2 { font-size: .88rem; font-weight: 600; }
+  .section-body { padding: 14px 16px; }
+
+  /* ── CAMPOS ── */
+  .field { margin-bottom: 11px; }
+  .field label {
+    display: block;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--azul-mid);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  .field label .req { color: var(--cyan); margin-left: 2px; }
+  .field input[type=text],
+  .field input[type=date],
+  .field input[type=time],
+  .field input[type=tel],
+  .field input[type=email],
+  .field select,
+  .field textarea {
+    width: 100%;
+    border: 1.5px solid var(--gris-bor);
+    border-radius: var(--radio);
+    padding: 9px 12px;
+    font-size: .88rem;
+    color: var(--azul);
+    background: var(--blanco);
+    transition: border-color .2s, box-shadow .2s;
+    -webkit-appearance: none;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0,174,239,.15);
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2314457A' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* ── GPS ── */
+  .gps-row { display: flex; gap: 8px; align-items: flex-end; }
+  .gps-row .field { flex: 1; }
+  .btn-gps {
+    background: var(--azul);
+    color: var(--cyan);
+    border: none;
+    border-radius: var(--radio);
+    padding: 9px 14px;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    margin-bottom: 11px;
+    transition: background .2s;
+  }
+  .btn-gps:active { background: var(--azul-mid); }
+
+  /* ── CHECKS SERVICIOS ── */
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gris-bg);
+    border: 1.5px solid var(--gris-bor);
+    border-radius: var(--radio);
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .check-item:has(input:checked) {
+    border-color: var(--cyan);
+    background: #E8F7FD;
+  }
+  .check-item input[type=checkbox] {
+    width: 16px; height: 16px;
+    accent-color: var(--cyan);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .check-item span { font-size: .78rem; font-weight: 500; line-height: 1.2; }
+  .tag-ndt { font-size: .6rem; font-weight: 700; color: var(--cyan); margin-left: 2px; }
+
+  /* ── SEGURIDAD ── */
+  .seg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+  .seg-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--gris-bg);
+    border: 1.5px solid var(--gris-bor);
+    border-radius: var(--radio);
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .seg-item span { font-size: .78rem; font-weight: 500; flex: 1; }
+  .toggle-row { display: flex; gap: 0; border-radius: 4px; overflow: hidden; border: 1px solid var(--gris-bor); flex-shrink: 0; }
+  .toggle-row button {
+    border: none; background: var(--blanco); padding: 4px 9px;
+    font-size: .68rem; font-weight: 600; cursor: pointer;
+    color: var(--gris-txt); transition: background .15s, color .15s;
+  }
+  .toggle-row button.ok  { background: #C6F6D5; color: var(--verde); }
+  .toggle-row button.no  { background: #FED7D7; color: var(--rojo); }
+  .toggle-row button.na  { background: #EDF2F7; color: #718096; }
+
+  /* ── CONCLUSIÓN ── */
+  .conclusion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .concl-btn {
+    border: 2px solid var(--gris-bor);
+    border-radius: var(--radio);
+    padding: 10px;
+    background: var(--blanco);
+    cursor: pointer;
+    text-align: center;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--gris-txt);
+    transition: all .2s;
+    line-height: 1.3;
+  }
+  .concl-btn.sel-conforme          { border-color: var(--verde);   background: #F0FFF4; color: var(--verde); }
+  .concl-btn.sel-con-obs           { border-color: var(--naranja); background: #FFFAF0; color: var(--naranja); }
+  .concl-btn.sel-no-conforme       { border-color: var(--rojo);    background: #FFF5F5; color: var(--rojo); }
+  .concl-btn.sel-informativa       { border-color: var(--cyan);    background: #E8F7FD; color: var(--cyan-dim); }
+
+  /* ── FOTOS ── */
+  .foto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .foto-slot {
+    position: relative;
+    border: 2px dashed var(--gris-bor);
+    border-radius: var(--radio);
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--gris-bg);
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .foto-slot:active { border-color: var(--cyan); }
+  .foto-slot img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .foto-slot img.visible { display: block; }
+  .foto-slot input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer; z-index: 2;
+  }
+  .foto-placeholder { text-align: center; color: var(--gris-txt); z-index: 1; pointer-events: none; }
+  .foto-placeholder .ico { font-size: 1.6rem; }
+  .foto-placeholder p { font-size: .7rem; margin-top: 4px; }
+  .foto-remove {
+    position: absolute; top: 4px; right: 4px; z-index: 3;
+    background: rgba(229,62,62,.85); color: #fff;
+    border: none; border-radius: 50%; width: 22px; height: 22px;
+    font-size: .7rem; cursor: pointer; display: none;
+    align-items: center; justify-content: center;
+  }
+  .foto-remove.visible { display: flex; }
+
+  /* ── FIRMAS ── */
+  .firma-wrap {
+    border: 2px solid var(--gris-bor);
+    border-radius: var(--radio);
+    overflow: hidden;
+    background: #FAFAFA;
+    touch-action: none;
+  }
+  canvas.firma-canvas {
+    display: block;
+    width: 100%;
+    height: 130px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .firma-actions { display: flex; justify-content: flex-end; padding: 6px 10px; background: var(--gris-bg); border-top: 1px solid var(--gris-bor); }
+  .btn-clear-firma {
+    background: none; border: 1.5px solid var(--gris-bor);
+    border-radius: 4px; padding: 4px 12px;
+    font-size: .72rem; color: var(--gris-txt);
+    cursor: pointer; transition: border-color .2s;
+  }
+  .btn-clear-firma:hover { border-color: var(--rojo); color: var(--rojo); }
+
+  /* ── ACCIONES PRINCIPALES ── */
+  .action-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--azul);
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    box-shadow: 0 -3px 12px rgba(0,0,0,.3);
+    z-index: 100;
+  }
+  .action-bar button {
+    border: none;
+    border-radius: var(--radio);
+    padding: 10px 4px;
+    font-size: .72rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: opacity .15s, transform .1s;
+  }
+  .action-bar button:active { transform: scale(.95); opacity: .85; }
+  .action-bar .ico { font-size: 1.2rem; }
+  .btn-save   { background: var(--cyan); color: var(--azul); }
+  .btn-pdf    { background: var(--blanco); color: var(--azul); }
+  .btn-wa     { background: #25D366; color: #fff; }
+  .btn-mail   { background: #EA4335; color: #fff; }
+  .btn-clear  { background: #4A5568; color: #fff; grid-column: span 4; padding: 8px; font-size: .7rem; }
+
+  /* ── ENVÍO ── */
+  .envio-section {
+    background: var(--blanco);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .envio-hdr {
+    background: var(--azul-mid);
+    color: #fff;
+    padding: 10px 16px;
+    font-size: .88rem;
+    font-weight: 600;
+    border-left: 4px solid var(--cyan);
+  }
+  .envio-body { padding: 14px 16px; }
+  .envio-body .field label { color: var(--azul-mid); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--azul); color: #fff;
+    padding: 10px 20px; border-radius: 30px;
+    font-size: .82rem; font-weight: 600;
+    border-left: 4px solid var(--cyan);
+    opacity: 0; transition: opacity .3s, transform .3s;
+    pointer-events: none; z-index: 999; white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── NOTA FOTO ── */
+  .nota { font-size: .7rem; color: #718096; margin-top: 8px; font-style: italic; }
+
+  /* ── PIE ── */
+  footer { text-align: center; font-size: .65rem; color: #A0AEC0; padding: 10px 0 50px; }
+
+  /* ── MODAL CORREO ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 500;
+    background: rgba(13,45,78,.7); backdrop-filter: blur(3px);
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--blanco); width: 100%; max-width: 480px;
+    border-radius: 16px 16px 0 0; padding: 24px 20px 32px;
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(60px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+  .modal-title { font-size: 1rem; font-weight: 700; color: var(--azul); margin-bottom: 6px; }
+  .modal-sub   { font-size: .78rem; color: var(--gris-txt); margin-bottom: 18px; }
+  .mail-option {
+    display: flex; align-items: center; gap: 14px;
+    border: 2px solid var(--gris-bor); border-radius: var(--radio);
+    padding: 14px; margin-bottom: 10px; cursor: pointer;
+    transition: border-color .2s, background .2s;
+    background: var(--blanco);
+  }
+  .mail-option:active { background: var(--gris-bg); }
+  .mail-option .opt-ico { font-size: 1.8rem; flex-shrink: 0; }
+  .mail-option .opt-info h3 { font-size: .88rem; font-weight: 700; color: var(--azul); }
+  .mail-option .opt-info p  { font-size: .72rem; color: var(--gris-txt); margin-top: 2px; }
+  .mail-option.gmail { border-color: #EA4335; }
+  .mail-option.emailjs { border-color: var(--cyan); }
+  .modal-cancel {
+    width: 100%; margin-top: 6px; padding: 11px;
+    background: var(--gris-bg); border: none; border-radius: var(--radio);
+    font-size: .82rem; color: var(--gris-txt); font-weight: 600; cursor: pointer;
+  }
+
+  /* ── PANEL EMAILJS CONFIG ── */
+  .ejs-panel {
+    background: #EBF8FF; border: 1.5px solid var(--cyan);
+    border-radius: var(--radio); padding: 12px 14px; margin-top: 10px;
+    display: none;
+  }
+  .ejs-panel.open { display: block; }
+  .ejs-panel h4 { font-size: .78rem; font-weight: 700; color: var(--azul-mid); margin-bottom: 8px; }
+  .ejs-panel .field label { color: var(--azul-mid); font-size: .68rem; }
+  .ejs-panel .field input { font-size: .8rem; padding: 7px 10px; }
+  .ejs-link { font-size: .7rem; color: var(--cyan-dim); display: block; margin-top: 6px; }
+  .btn-ejs-send {
+    width: 100%; margin-top: 10px; padding: 11px;
+    background: var(--cyan); color: var(--azul);
+    border: none; border-radius: var(--radio);
+    font-size: .85rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-ejs-send:disabled { opacity: .5; cursor: not-allowed; }
+  .ejs-status { font-size: .75rem; margin-top: 8px; text-align: center; min-height: 18px; }
+
+  /* ── PRINT ── */
+  @media print {
+    header, .action-bar, .progress-wrap, .envio-section, footer { display: none !important; }
+    body { background: #fff; padding: 0; }
+    main { max-width: 100%; padding: 0; }
+    .section { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; margin-bottom: 8px; }
+    .section-hdr { background: #0D2D4E !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    canvas.firma-canvas { border: 1px solid #ccc; }
+    .foto-slot img.visible { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr-top">
+    <div class="logo-badge">IQT</div>
+    <div class="hdr-info">
+      <h1>Registro de Visita a Terreno</h1>
+      <p>IQT Chile SpA · END · Inspección · Calibración · Certificación</p>
+    </div>
+  </div>
+  <div class="hdr-reg">
+    <label>N° Registro</label>
+    <input type="text" id="num-registro" placeholder="IQT-2025-001" maxlength="20">
+  </div>
+</header>
+
+<!-- PROGRESO -->
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+  <div class="progress-label" id="prog-label">0 % completado</div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+<!-- 1. DATOS GENERALES -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="sec-num">1</span>
+    <h2>Datos Generales</h2>
+  </div>
+  <div class="section-body">
+    <div class="grid-3">
+      <div class="field">
+        <label>Fecha <span class="req">*</span></label>
+        <input type="date" id="fecha" required>
+      </div>
+      <div class="field">
+        <label>Hora Llegada</label>
+        <input type="time" id="hora-llegada">
+      </div>
+      <div class="field">
+        <label>Hora Salida</label>
+        <input type="time" id="hora-salida">
+      </div>
+    </div>
+    <div class="field">
+      <label>Cliente / Empresa <span class="req">*</span></label>
+      <input type="text" id="cliente" placeholder="Razón social del cliente">
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>RUT Cliente</label>
+        <input type="text" id="rut-cliente" placeholder="76.XXX.XXX-X">
+      </div>
+      <div class="field">
+        <label>Proyecto / OT</label>
+        <input type="text" id="proyecto" placeholder="N° orden de trabajo">
+      </div>
+    </div>
+    <div class="field">
+      <label>Ubicación / Faena <span class="req">*</span></label>
+      <input type="text" id="ubicacion" placeholder="Nombre de la faena o planta">
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Contacto en Terreno</label>
+        <input type="text" id="contacto" placeholder="Nombre y cargo">
+      </div>
+      <div class="field">
+        <label>Teléfono / Correo</label>
+        <input type="text" id="tel-contacto" placeholder="+56 9 XXXX XXXX">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Inspector IQT <span class="req">*</span></label>
+        <input type="text" id="inspector" placeholder="Nombre del inspector">
+      </div>
+      <div class="field">
+        <label>Servicio Solicitado</label>
+        <input type="text" id="servicio-desc" placeholder="Descripción breve">
+      </div>
+    </div>
+    <!-- GPS -->
+    <div class="gps-row">
+      <div class="field">
+        <label>Coordenadas GPS</label>
+        <input type="text" id="coordenadas" placeholder="Lat, Long (se rellena automático)" readonly>
+      </div>
+      <button class="btn-gps" onclick="registrarGPS()">📍 Capturar GPS</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. TIPO DE SERVICIO -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="sec-num">2</span>
+    <h2>Tipo de Servicio</h2>
+  </div>
+  <div class="section-body">
+    <div class="check-grid" id="servicios-grid">
+      <label class="check-item"><input type="checkbox" name="srv" value="VT"> <span>Inspección Visual <span class="tag-ndt">VT</span></span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="PT"> <span>Líquidos Penetrantes <span class="tag-ndt">PT</span></span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="MT"> <span>Partículas Magnéticas <span class="tag-ndt">MT</span></span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="UT"> <span>Ultrasonido <span class="tag-ndt">UT</span></span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="UTT"> <span>Medición Espesores <span class="tag-ndt">UTT</span></span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="RT"> <span>Radiografía Industrial <span class="tag-ndt">RT</span></span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="LT"> <span>Leak Testing <span class="tag-ndt">LT</span></span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="PH"> <span>Prueba Hidrostática</span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="PN"> <span>Prueba Neumática</span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="CAL"> <span>Calibración</span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="CERT"> <span>Certificación Equipo</span></label>
+      <label class="check-item"><input type="checkbox" name="srv" value="CAP"> <span>Capacitación</span></label>
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Otro servicio</label>
+      <input type="text" id="otro-srv" placeholder="Especifique...">
+    </div>
+  </div>
+</div>
+
+<!-- 3. VERIFICACIÓN DE SEGURIDAD -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="sec-num">3</span>
+    <h2>Verificación de Seguridad / Acceso</h2>
+  </div>
+  <div class="section-body">
+    <div class="seg-grid" id="seg-grid">
+      <!-- Se genera por JS -->
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <label>Observaciones de seguridad</label>
+      <textarea id="obs-seg" rows="2" placeholder="Restricciones de acceso, EPP especial requerido, otros..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- 4. ACTIVIDADES EN TERRENO -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="sec-num">4</span>
+    <h2>Registro de Actividades en Terreno</h2>
+  </div>
+  <div class="section-body">
+    <div class="field">
+      <label>Descripción de actividades realizadas <span class="req">*</span></label>
+      <textarea id="actividades" rows="5" placeholder="Describir en detalle las actividades ejecutadas, equipos inspeccionados, áreas cubiertas..."></textarea>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Equipos / Instrumentos utilizados</label>
+        <textarea id="equipos" rows="3" placeholder="Nombre del equipo, N° serie, certificado de calibración..."></textarea>
+      </div>
+      <div class="field">
+        <label>Normas / Procedimientos aplicados</label>
+        <textarea id="normas" rows="3" placeholder="AWS D1.1, ASME VIII, API 570, ISO 9712..."></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. HALLAZGOS -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="sec-num">5</span>
+    <h2>Hallazgos / Observaciones</h2>
+  </div>
+  <div class="section-body">
+    <div class="field">
+      <label>Hallazgos detectados</label>
+      <textarea id="hallazgos" rows="4" placeholder="Indicar discontinuidades, no conformidades, defectos encontrados (ubicación, dimensiones, código)..."></textarea>
+    </div>
+    <div class="field">
+      <label>Recomendaciones</label>
+      <textarea id="recomendaciones" rows="3" placeholder="Acciones correctivas sugeridas, próxima inspección, reparaciones recomendadas..."></textarea>
+    </div>
+    <div class="field">
+      <label>Conclusión general</label>
+      <div class="conclusion-grid" id="concl-grid">
+        <button class="concl-btn" data-val="Conforme" onclick="setConclusion(this)">✅ Conforme</button>
+        <button class="concl-btn" data-val="Conforme con observaciones" onclick="setConclusion(this)">⚠️ Conforme con observaciones</button>
+        <button class="concl-btn" data-val="No conforme" onclick="setConclusion(this)">❌ No conforme</button>
+        <button class="concl-btn" data-val="Visita informativa" onclick="setConclusion(this)">ℹ️ Visita informativa</button>
+      </div>
+      <input type="hidden" id="conclusion">
+    </div>
+  </div>
+</div>
+
+<!-- 6. EVIDENCIA FOTOGRÁFICA -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="sec-num">6</span>
+    <h2>Evidencia Fotográfica</h2>
+  </div>
+  <div class="section-body">
+    <div class="foto-grid" id="foto-grid">
+      <!-- Se generan por JS -->
+    </div>
+    <p class="nota">📋 Las fotos se incluyen en el PDF al imprimir desde el navegador (Archivo → Imprimir → Guardar como PDF).</p>
+  </div>
+</div>
+
+<!-- 7. FIRMAS -->
+<div class="section">
+  <div class="section-hdr">
+    <span class="sec-num">7</span>
+    <h2>Firmas Digitales</h2>
+  </div>
+  <div class="section-body">
+    <div class="grid-2">
+      <div>
+        <div class="field"><label>Firma Inspector IQT Chile</label></div>
+        <div class="firma-wrap">
+          <canvas id="firma-inspector" class="firma-canvas" width="500" height="150"></canvas>
+        </div>
+        <div class="firma-actions">
+          <button class="btn-clear-firma" onclick="clearCanvas('firma-inspector')">Limpiar firma</button>
+        </div>
+        <div class="field" style="margin-top:6px;">
+          <input type="text" id="nombre-inspector" placeholder="Nombre Inspector IQT">
+        </div>
+      </div>
+      <div>
+        <div class="field"><label>Firma Cliente / Mandante</label></div>
+        <div class="firma-wrap">
+          <canvas id="firma-cliente" class="firma-canvas" width="500" height="150"></canvas>
+        </div>
+        <div class="firma-actions">
+          <button class="btn-clear-firma" onclick="clearCanvas('firma-cliente')">Limpiar firma</button>
+        </div>
+        <div class="field" style="margin-top:6px;">
+          <input type="text" id="nombre-cliente" placeholder="Nombre / Cargo Cliente">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. ENVÍO -->
+<div class="envio-section">
+  <div class="envio-hdr">📤 Datos para Envío</div>
+  <div class="envio-body">
+    <div class="grid-2">
+      <div class="field">
+        <label>Correo destinatario</label>
+        <input type="email" id="mail-dest" placeholder="cliente@empresa.cl">
+      </div>
+      <div class="field">
+        <label>WhatsApp destinatario</label>
+        <input type="tel" id="wa-dest" placeholder="+569XXXXXXXX">
+      </div>
+    </div>
+    <div class="field">
+      <label>Correo IQT (copia interna)</label>
+      <input type="email" id="mail-iqt" placeholder="inspeccion@iqtchile.cl" value="inspeccion@iqtchile.cl">
+    </div>
+
+    <!-- Panel EmailJS -->
+    <div class="ejs-panel" id="ejs-panel">
+      <h4>⚙️ Configuración EmailJS <span style="font-weight:400;color:#666">(solo primera vez)</span></h4>
+      <div class="grid-2">
+        <div class="field">
+          <label>Public Key</label>
+          <input type="text" id="ejs-pubkey" placeholder="Ej: user_aBcDeFgH..." autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Service ID</label>
+          <input type="text" id="ejs-service" placeholder="Ej: service_xxxxxx" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label>Template ID</label>
+        <input type="text" id="ejs-template" placeholder="Ej: template_xxxxxx" autocomplete="off">
+      </div>
+      <a class="ejs-link" href="https://www.emailjs.com" target="_blank">
+        📎 Crear cuenta gratis en emailjs.com → Dashboard → Email Services
+      </a>
+      <button class="btn-ejs-send" id="btn-ejs-send" onclick="enviarConEmailJS()">
+        ✉️ Enviar por EmailJS
+      </button>
+      <div class="ejs-status" id="ejs-status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SELECTOR DE CORREO -->
+<div class="modal-overlay" id="modal-mail">
+  <div class="modal-box">
+    <div class="modal-title">✉️ ¿Cómo quieres enviar el correo?</div>
+    <div class="modal-sub">Elige el método que prefieras. Gmail funciona sin app instalada.</div>
+
+    <div class="mail-option gmail" onclick="enviarGmail()">
+      <span class="opt-ico">🌐</span>
+      <div class="opt-info">
+        <h3>Abrir Gmail en el navegador</h3>
+        <p>Sin app de correo. Abre Gmail.com con el mensaje listo para enviar.</p>
+      </div>
+    </div>
+
+    <div class="mail-option emailjs" onclick="mostrarEmailJS()">
+      <span class="opt-ico">⚡</span>
+      <div class="opt-info">
+        <h3>Enviar directo con EmailJS</h3>
+        <p>Envío real desde el formulario. Requiere cuenta gratis en emailjs.com.</p>
+      </div>
+    </div>
+
+    <button class="modal-cancel" onclick="cerrarModal()">Cancelar</button>
+  </div>
+</div>
+
+</main>
+
+<!-- BARRA DE ACCIONES -->
+<div class="action-bar">
+  <button class="btn-save" onclick="guardar()"><span class="ico">💾</span>Guardar</button>
+  <button class="btn-pdf"  onclick="generarPDF()"><span class="ico">📄</span>PDF</button>
+  <button class="btn-wa"   onclick="enviarWhatsApp()"><span class="ico">💬</span>WhatsApp</button>
+  <button class="btn-mail" onclick="abrirModalMail()"><span class="ico">✉️</span>Correo</button>
+  <button class="btn-clear" onclick="limpiarFormulario()">🗑️ Limpiar formulario</button>
+</div>
+
+<footer>Documento generado desde Registro Digital IQT Chile SpA · Uso en terreno desde celular</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── SEGURIDAD ÍTEMS ───────────────────────────────────────────────
+const SEG_ITEMS = [
+  "Charla de seguridad realizada",
+  "EPP completo utilizado",
+  "Permiso de trabajo (PT) vigente",
+  "Análisis de riesgos (IPER) revisado",
+  "Zona señalizada / delimitada",
+  "Check list de equipo verificado",
+  "Acceso autorizado por cliente",
+  "Personal informado de riesgos",
+];
+
+const segGrid = document.getElementById('seg-grid');
+SEG_ITEMS.forEach((item, i) => {
+  const div = document.createElement('div');
+  div.className = 'seg-item';
+  div.innerHTML = `<span>${item}</span>
+    <div class="toggle-row">
+      <button onclick="toggleSeg(this,'ok')"  id="seg-ok-${i}">OK</button>
+      <button onclick="toggleSeg(this,'no')"  id="seg-no-${i}">NO</button>
+      <button onclick="toggleSeg(this,'na')"  id="seg-na-${i}">N/A</button>
+    </div>`;
+  segGrid.appendChild(div);
+});
+
+function toggleSeg(btn, val) {
+  const row = btn.closest('.toggle-row');
+  row.querySelectorAll('button').forEach(b => b.className = '');
+  btn.className = val;
+  updateProgress();
+}
+
+// ── FOTOS ────────────────────────────────────────────────────────
+const fotoGrid = document.getElementById('foto-grid');
+for (let i = 1; i <= 4; i++) {
+  const slot = document.createElement('div');
+  slot.className = 'foto-slot';
+  slot.id = `foto-slot-${i}`;
+  slot.innerHTML = `
+    <img id="foto-img-${i}" alt="Foto ${i}">
+    <input type="file" accept="image/*" capture="environment"
+      onchange="previewFoto(this, ${i})">
+    <div class="foto-placeholder">
+      <div class="ico">📷</div>
+      <p>Foto ${i}</p>
+    </div>
+    <button class="foto-remove" id="foto-rm-${i}" onclick="removeFoto(${i}, event)">✕</button>`;
+  fotoGrid.appendChild(slot);
+}
+
+function previewFoto(input, n) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById(`foto-img-${n}`);
+    img.src = e.target.result;
+    img.classList.add('visible');
+    document.getElementById(`foto-rm-${n}`).classList.add('visible');
+    document.querySelector(`#foto-slot-${n} .foto-placeholder`).style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeFoto(n, e) {
+  e.stopPropagation();
+  const img = document.getElementById(`foto-img-${n}`);
+  img.src = ''; img.classList.remove('visible');
+  document.getElementById(`foto-rm-${n}`).classList.remove('visible');
+  document.querySelector(`#foto-slot-${n} .foto-placeholder`).style.display = '';
+  document.querySelector(`#foto-slot-${n} input[type=file]`).value = '';
+}
+
+// ── CONCLUSIÓN ───────────────────────────────────────────────────
+function setConclusion(btn) {
+  document.querySelectorAll('.concl-btn').forEach(b => b.className = 'concl-btn');
+  const val = btn.dataset.val;
+  const cls = val === 'Conforme' ? 'sel-conforme'
+            : val === 'Conforme con observaciones' ? 'sel-con-obs'
+            : val === 'No conforme' ? 'sel-no-conforme'
+            : 'sel-informativa';
+  btn.classList.add(cls);
+  document.getElementById('conclusion').value = val;
+  updateProgress();
+}
+
+// ── GPS ──────────────────────────────────────────────────────────
+function registrarGPS() {
+  if (!navigator.geolocation) { showToast('GPS no disponible'); return; }
+  showToast('📍 Capturando ubicación...');
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      document.getElementById('coordenadas').value = `${lat}, ${lng}`;
+      showToast('✅ GPS registrado');
+    },
+    () => showToast('⚠️ No se pudo obtener GPS'),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+// ── FIRMAS ───────────────────────────────────────────────────────
+function initCanvas(id) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+  let lastX = 0, lastY = 0;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    if (e.touches) {
+      return {
+        x: (e.touches[0].clientX - rect.left) * scaleX,
+        y: (e.touches[0].clientY - rect.top) * scaleY
+      };
+    }
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function start(e) {
+    e.preventDefault();
+    drawing = true;
+    const p = getPos(e);
+    lastX = p.x; lastY = p.y;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+  }
+  function draw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#0D2D4E';
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  }
+  function stop(e) { e.preventDefault(); drawing = false; }
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stop);
+  canvas.addEventListener('touchstart', start, { passive: false });
+  canvas.addEventListener('touchmove', draw, { passive: false });
+  canvas.addEventListener('touchend', stop, { passive: false });
+}
+
+function clearCanvas(id) {
+  const canvas = document.getElementById(id);
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+}
+
+initCanvas('firma-inspector');
+initCanvas('firma-cliente');
+
+// ── AUTO FECHA ───────────────────────────────────────────────────
+document.getElementById('fecha').valueAsDate = new Date();
+
+// ── PROGRESO ─────────────────────────────────────────────────────
+const REQ_FIELDS = ['fecha', 'cliente', 'ubicacion', 'inspector', 'actividades'];
+function updateProgress() {
+  const total = REQ_FIELDS.length + 2; // + conclusión + servicio
+  let filled = 0;
+  REQ_FIELDS.forEach(id => {
+    if (document.getElementById(id)?.value?.trim()) filled++;
+  });
+  if (document.getElementById('conclusion').value) filled++;
+  if (document.querySelectorAll('[name=srv]:checked').length > 0) filled++;
+  const pct = Math.round((filled / total) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = pct + '% completado';
+}
+
+document.querySelectorAll('input, textarea, select').forEach(el => {
+  el.addEventListener('input', updateProgress);
+  el.addEventListener('change', updateProgress);
+});
+document.querySelectorAll('[name=srv]').forEach(cb => cb.addEventListener('change', updateProgress));
+updateProgress();
+
+// ── RECOLECTAR DATOS ─────────────────────────────────────────────
+function getData() {
+  const srvChecked = [...document.querySelectorAll('[name=srv]:checked')].map(c => c.value).join(', ');
+  const segItems = SEG_ITEMS.map((item, i) => {
+    const row = document.querySelectorAll('.seg-item')[i]?.querySelector('.toggle-row');
+    const active = row?.querySelector('button.ok, button.no, button.na');
+    return `${item}: ${active ? active.textContent : '—'}`;
+  }).join(' | ');
+
+  return {
+    numRegistro:    document.getElementById('num-registro').value,
+    fecha:          document.getElementById('fecha').value,
+    horaLlegada:    document.getElementById('hora-llegada').value,
+    horaSalida:     document.getElementById('hora-salida').value,
+    cliente:        document.getElementById('cliente').value,
+    rutCliente:     document.getElementById('rut-cliente').value,
+    proyecto:       document.getElementById('proyecto').value,
+    ubicacion:      document.getElementById('ubicacion').value,
+    contacto:       document.getElementById('contacto').value,
+    telContacto:    document.getElementById('tel-contacto').value,
+    inspector:      document.getElementById('inspector').value,
+    servicioDesc:   document.getElementById('servicio-desc').value,
+    coordenadas:    document.getElementById('coordenadas').value,
+    servicios:      srvChecked,
+    otroSrv:        document.getElementById('otro-srv').value,
+    seguridad:      segItems,
+    obsSeg:         document.getElementById('obs-seg').value,
+    actividades:    document.getElementById('actividades').value,
+    equipos:        document.getElementById('equipos').value,
+    normas:         document.getElementById('normas').value,
+    hallazgos:      document.getElementById('hallazgos').value,
+    recomendaciones:document.getElementById('recomendaciones').value,
+    conclusion:     document.getElementById('conclusion').value,
+    nombreInspector:document.getElementById('nombre-inspector').value,
+    nombreCliente:  document.getElementById('nombre-cliente').value,
+    mailDest:       document.getElementById('mail-dest').value,
+    waDestino:      document.getElementById('wa-dest').value,
+    mailIQT:        document.getElementById('mail-iqt').value,
+  };
+}
+
+// ── GUARDAR ──────────────────────────────────────────────────────
+function guardar() {
+  const data = getData();
+  const key = `iqt_registro_${data.fecha}_${Date.now()}`;
+  localStorage.setItem(key, JSON.stringify(data));
+  localStorage.setItem('iqt_ultimo', JSON.stringify(data));
+  showToast('💾 Registro guardado localmente');
+}
+
+// ── PDF ──────────────────────────────────────────────────────────
+function generarPDF() {
+  // window.print() debe llamarse directamente en respuesta al toque,
+  // sin setTimeout, para que los navegadores móviles no lo bloqueen.
+  window.print();
+}
+
+// ── WHATSAPP ─────────────────────────────────────────────────────
+function enviarWhatsApp() {
+  const d = getData();
+  if (!d.waDestino) { showToast('⚠️ Ingresa el número WhatsApp'); return; }
+
+  const msg = `*🔵 REGISTRO DE VISITA A TERRENO*
+*IQT Chile SpA · END & Calibración*
+
+📋 *N° Registro:* ${d.numRegistro || '—'}
+📅 *Fecha:* ${d.fecha}
+🕐 *Llegada:* ${d.horaLlegada || '—'} | *Salida:* ${d.horaSalida || '—'}
+
+🏭 *Cliente:* ${d.cliente || '—'}
+📍 *Faena:* ${d.ubicacion || '—'}
+🗂️ *Proyecto/OT:* ${d.proyecto || '—'}
+👤 *Inspector:* ${d.inspector || '—'}
+
+🔧 *Servicios:* ${d.servicios || d.servicioDesc || '—'}
+
+📝 *Actividades:*
+${d.actividades || '—'}
+
+🔍 *Hallazgos:*
+${d.hallazgos || 'Sin hallazgos relevantes'}
+
+✅ *Conclusión:* ${d.conclusion || '—'}
+
+📌 *GPS:* ${d.coordenadas || 'No registrado'}
+
+_Registro generado por IQT Chile SpA_`;
+
+  const phone = d.waDestino.replace(/\D/g, '');
+  // Usar location.href en lugar de window.open para evitar bloqueo
+  // de popups en navegadores móviles (Safari iOS, Chrome Android)
+  window.location.href = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+}
+
+// ── CORREO: HELPERS ──────────────────────────────────────────────
+function buildMailBody(d) {
+  return `Estimados,
+
+Se adjunta el resumen del Registro de Visita a Terreno realizada por IQT Chile SpA.
+
+═══════════════════════════════════
+REGISTRO DE VISITA A TERRENO
+IQT Chile SpA · END · Calibración
+═══════════════════════════════════
+
+N° Registro  : ${d.numRegistro || '—'}
+Fecha        : ${d.fecha}
+Hora llegada : ${d.horaLlegada || '—'}
+Hora salida  : ${d.horaSalida || '—'}
+
+CLIENTE
+──────────────────────────────────
+Empresa      : ${d.cliente || '—'}
+RUT          : ${d.rutCliente || '—'}
+Faena        : ${d.ubicacion || '—'}
+Proyecto/OT  : ${d.proyecto || '—'}
+Contacto     : ${d.contacto || '—'} – ${d.telContacto || '—'}
+
+INSPECTOR IQT
+──────────────────────────────────
+Nombre       : ${d.inspector || '—'}
+Servicio     : ${d.servicios || d.servicioDesc || '—'}
+GPS          : ${d.coordenadas || 'No registrado'}
+
+ACTIVIDADES REALIZADAS
+──────────────────────────────────
+${d.actividades || '—'}
+
+Equipos utilizados:
+${d.equipos || '—'}
+
+Normas aplicadas:
+${d.normas || '—'}
+
+HALLAZGOS Y OBSERVACIONES
+──────────────────────────────────
+Hallazgos    : ${d.hallazgos || 'Sin hallazgos'}
+Recomendac.  : ${d.recomendaciones || '—'}
+Conclusión   : ${d.conclusion || '—'}
+
+SEGURIDAD
+──────────────────────────────────
+${d.seguridad || '—'}
+${d.obsSeg ? 'Obs: ' + d.obsSeg : ''}
+
+FIRMAS
+──────────────────────────────────
+Inspector IQT   : ${d.nombreInspector || '—'}
+Cliente/Mandante: ${d.nombreCliente || '—'}
+
+═══════════════════════════════════
+IQT Chile SpA · RUT 77.912.317-0
+Iquique, Chile
+═══════════════════════════════════
+
+Saludos cordiales,
+${d.nombreInspector || 'IQT Chile SpA'}`;
+}
+
+function buildSubject(d) {
+  return `Registro Visita Terreno – ${d.cliente || 'Cliente'} – ${d.fecha} – IQT Chile SpA`;
+}
+
+// ── MODAL ────────────────────────────────────────────────────────
+function abrirModalMail() {
+  document.getElementById('modal-mail').classList.add('open');
+}
+function cerrarModal() {
+  document.getElementById('modal-mail').classList.remove('open');
+}
+document.getElementById('modal-mail').addEventListener('click', function(e) {
+  if (e.target === this) cerrarModal();
+});
+
+// ── OPCIÓN 1: GMAIL WEB ──────────────────────────────────────────
+function enviarGmail() {
+  cerrarModal();
+  const d = getData();
+  const to = d.mailDest || d.mailIQT;
+  if (!to) { showToast('⚠️ Ingresa al menos un correo'); return; }
+
+  const subject = buildSubject(d);
+  const body    = buildMailBody(d);
+
+  // Gmail compose URL (funciona en navegador móvil y desktop)
+  const gmailURL = 'https://mail.google.com/mail/?view=cm'
+    + '&to='      + encodeURIComponent(to)
+    + (d.mailDest && d.mailIQT ? '&cc=' + encodeURIComponent(d.mailIQT) : '')
+    + '&su='      + encodeURIComponent(subject)
+    + '&body='    + encodeURIComponent(body);
+
+  window.location.href = gmailURL;
+  showToast('🌐 Abriendo Gmail...');
+}
+
+// ── OPCIÓN 2: EMAILJS ────────────────────────────────────────────
+function mostrarEmailJS() {
+  cerrarModal();
+  const panel = document.getElementById('ejs-panel');
+  panel.classList.add('open');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  // Restaurar claves guardadas previamente
+  const saved = JSON.parse(localStorage.getItem('iqt_ejs_config') || '{}');
+  if (saved.pubkey)   document.getElementById('ejs-pubkey').value   = saved.pubkey;
+  if (saved.service)  document.getElementById('ejs-service').value  = saved.service;
+  if (saved.template) document.getElementById('ejs-template').value = saved.template;
+}
+
+async function enviarConEmailJS() {
+  const pubkey   = document.getElementById('ejs-pubkey').value.trim();
+  const service  = document.getElementById('ejs-service').value.trim();
+  const template = document.getElementById('ejs-template').value.trim();
+
+  if (!pubkey || !service || !template) {
+    setEjsStatus('⚠️ Completa Public Key, Service ID y Template ID', 'orange');
+    return;
+  }
+
+  const d = getData();
+  const to = d.mailDest || d.mailIQT;
+  if (!to) { setEjsStatus('⚠️ Ingresa un correo destinatario', 'orange'); return; }
+
+  // Guardar config para próxima vez
+  localStorage.setItem('iqt_ejs_config', JSON.stringify({ pubkey, service, template }));
+
+  const btn = document.getElementById('btn-ejs-send');
+  btn.disabled = true;
+  setEjsStatus('⏳ Enviando...', 'gray');
+
+  try {
+    emailjs.init({ publicKey: pubkey });
+
+    const templateParams = {
+      to_email:    to,
+      cc_email:    (d.mailDest && d.mailIQT) ? d.mailIQT : '',
+      subject:     buildSubject(d),
+      message:     buildMailBody(d),
+      num_registro:d.numRegistro || '—',
+      fecha:       d.fecha,
+      cliente:     d.cliente || '—',
+      faena:       d.ubicacion || '—',
+      inspector:   d.inspector || '—',
+      conclusion:  d.conclusion || '—',
+    };
+
+    await emailjs.send(service, template, templateParams);
+    setEjsStatus('✅ Correo enviado correctamente', 'green');
+    showToast('✅ Correo enviado con EmailJS');
+  } catch(err) {
+    console.error('EmailJS error:', err);
+    setEjsStatus(`❌ Error: ${err?.text || err?.message || 'Verifica tus credenciales'}`, 'red');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function setEjsStatus(msg, color) {
+  const el = document.getElementById('ejs-status');
+  el.textContent = msg;
+  el.style.color = color === 'green'  ? 'var(--verde)'
+                 : color === 'red'    ? 'var(--rojo)'
+                 : color === 'orange' ? 'var(--naranja)'
+                 : 'var(--gris-txt)';
+}
+
+// ── LIMPIAR ──────────────────────────────────────────────────────
+function limpiarFormulario() {
+  if (!confirm('¿Limpiar todos los campos del formulario?')) return;
+  document.querySelectorAll('input[type=text], input[type=date], input[type=time], input[type=tel], input[type=email], textarea').forEach(el => {
+    if (el.id !== 'mail-iqt') el.value = '';
+  });
+  document.querySelectorAll('[name=srv]').forEach(cb => cb.checked = false);
+  document.querySelectorAll('.concl-btn').forEach(b => b.className = 'concl-btn');
+  document.getElementById('conclusion').value = '';
+  document.querySelectorAll('.toggle-row button').forEach(b => b.className = '');
+  clearCanvas('firma-inspector');
+  clearCanvas('firma-cliente');
+  for (let i = 1; i <= 4; i++) removeFoto(i, { stopPropagation: () => {} });
+  document.getElementById('fecha').valueAsDate = new Date();
+  updateProgress();
+  showToast('🗑️ Formulario limpiado');
+}
+
+// ── TOAST ────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── RESTORE ──────────────────────────────────────────────────────
+(function restoreUltimo() {
+  try {
+    const saved = localStorage.getItem('iqt_ultimo');
+    if (!saved) return;
+    // Solo restaurar si el usuario confirma
+    // No auto-restaurar para no confundir en terreno
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
